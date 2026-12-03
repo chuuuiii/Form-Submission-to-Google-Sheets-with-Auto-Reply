@@ -1,0 +1,269 @@
+{
+  "name": "Form Submission to Google Sheets with Auto-Reply",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Contact Us",
+        "formDescription": "Send us a message and we'll reply soon.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Message",
+              "fieldType": "textarea",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "fdd1e3cd-a2f8-479f-8a22-3280ff203de1",
+      "name": "On form submission",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "e2f7b27c-f4bd-455b-a1e0-2004daf49953"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "162bSSBfEfk2wFPUfn9OwfjmpWOYqNLWHxItU3vyXvOE",
+          "mode": "list",
+          "cachedResultName": "Form Submission to Google Sheets with Auto-Reply",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/162bSSBfEfk2wFPUfn9OwfjmpWOYqNLWHxItU3vyXvOE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Submissions",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/162bSSBfEfk2wFPUfn9OwfjmpWOYqNLWHxItU3vyXvOE/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $now.toISO() }}",
+            "Name": "={{ $json.Name }}",
+            "Email": "={{ $json.Email }}",
+            "Message": "={{ $json.Message }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Message",
+              "displayName": "Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "e0061c45-4a16-4d64-9482-765ff68e165b",
+      "name": "Append row in sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "0vzhwB2F5HSosdS2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "7c5e512e-a3b7-4320-8c63-201347634c02",
+              "leftValue": "={{ $json.Message }}",
+              "rightValue": "URGENT",
+              "operator": {
+                "type": "string",
+                "operation": "contains",
+                "name": "filter.operator.contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7c367a9e-f6b8-476b-a008-a29cff688fb9",
+      "name": "If",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        416,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "5388137189",
+        "text": "=🚨 Urgent message from {{ $('Append row in sheet').item.json.Name }}!\n\n{{ $('Append row in sheet').item.json.Message }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "d31f7646-d66d-4447-8bb8-542b508b5a26",
+      "name": "Send a text message",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        656,
+        -80
+      ],
+      "webhookId": "3b5b2630-747f-4b96-9ba6-b9f71794009e",
+      "credentials": {
+        "telegramApi": {
+          "id": "dTdkLpXOlsp87eWx",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('On form submission').item.json.Email }}",
+        "subject": "=We received your message, {{ $('On form submission').item.json.Name }}",
+        "emailType": "text",
+        "message": "=Hi, {{ $('On form submission').item.json.Name }},\n\nThanks for reaching out! We received your message and will get back to you within 24 hours.  \nHere's a copy of what you sent: \"{{ $('On form submission').item.json.Message }}\"\n\nBest regards, \nRD",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "444ecc10-2bee-483b-9a65-96e859dff578",
+      "name": "Send a message",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        656,
+        96
+      ],
+      "webhookId": "725d2229-7b84-4079-8c93-640e38ad0e06",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "3cbOLY9UdWXIBJqf",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "539974b8-fc51-479d-95a0-e55badf90af8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "738ce3ea7c01274a09c2a62f2008d61230d7836f9d5f753112808a1059c8f9ea"
+  },
+  "nodeGroups": [],
+  "id": "0pNFvu5CCkwlKAsb",
+  "tags": []
+}
