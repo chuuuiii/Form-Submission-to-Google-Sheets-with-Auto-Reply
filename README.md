@@ -46,7 +46,7 @@ YOUR-NAME
 2. **Google Sheet:** create a tab with these headers in row 1, spelled exactly: `timestamp`, `name`, `email`, `message`.
 3. **Form fields:** in the Form Trigger node, add three fields: Name (text), Email (email), and Message (textarea). Make them required.
 4. **Auto-reply:** edit the subject and text in the Gmail node, and put your own name at the end.
-5. **Import:** in n8n choose **Workflows → ⋯ → Import from file** and select `workflow.json`, then select your own credentials on each node.
+5. **Import:** in n8n choose **Workflows → ⋯ → Import from file** and select `Form Submission to Google Sheet with Auto-Reply.json`, then select your own credentials on each node.
 
 ## Test and activate
 
