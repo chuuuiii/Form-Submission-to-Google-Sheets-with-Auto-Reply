@@ -32,14 +32,6 @@ Best regards,
 YOUR-NAME
 ```
 
-## How it works
-
-```mermaid
-flowchart LR
-  A["Form Trigger<br/>name, email, message"] --> B["Google Sheets<br/>append row"]
-  B --> C["Gmail<br/>send auto-reply"]
-```
-
 ## Nodes used
 
 | Node | Purpose |
@@ -91,5 +83,3 @@ flowchart LR
 ## Author
 
 Built by **Rajahmuden Dalaten**, Data x AI Automation Specialist.
-
-[Portfolio](https://YOUR-PORTFOLIO) · [LinkedIn](https://YOUR-LINKEDIN)
